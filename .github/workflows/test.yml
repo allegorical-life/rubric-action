@@ -1,0 +1,53 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --prefix "$RUNNER_TEMP/cli" --no-audit --no-fund @allegoricallife/cli@0.1.0
+      - run: npm test
+        env:
+          ALLEGORICAL_LIFE_CLI: ${{ runner.temp }}/cli/node_modules/@allegoricallife/cli/dist/cli.js
+
+  self-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Report only (the default)
+        id: ok
+        uses: ./
+        with:
+          file: examples/high-risk.json
+      - name: Check the outputs
+        shell: bash
+        run: |
+          test "${{ steps.ok.outputs.tier }}" = "4"
+          test "${{ steps.ok.outputs.depth-label }}" = "feral"
+
+      - name: fail-on-tier fails the step
+        id: gate
+        uses: ./
+        continue-on-error: true
+        with:
+          file: examples/high-risk.json
+          fail-on-tier: 3A
+      - name: The gate must have failed
+        shell: bash
+        run: test "${{ steps.gate.outcome }}" = "failure"
+
+      - name: fail-on-tier passes below the threshold
+        uses: ./
+        with:
+          file: examples/ok.json
+          fail-on-tier: 3A
