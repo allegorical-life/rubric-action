@@ -1,5 +1,5 @@
 name: Allegorical Life rubric
-description: Report the tier and depth label for a score file you maintain, using the Allegorical Life rubric. Reports only, unless you opt in to failing the build.
+description: Report the Allegorical Life rubric tier and depth label for a score file. Reports only unless you opt in to fail.
 author: Shenole Latimer
 branding:
   icon: shield
